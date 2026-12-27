@@ -1,0 +1,45 @@
+<%
+  const current = (href) => (path === href ? 'aria-current="page"' : '');
+  const cartCount = (currentUser?.cart ?? []).reduce((sum, line) => sum + line.quantity, 0);
+%>
+<header class="site-header">
+  <div class="container page">
+    <a class="brand" href="/"><img src="/images/favicon.svg" alt="">Jordan Books</a>
+
+    <form action="/books" class="site-search" role="search">
+      <input class="form-control" type="search" name="name" value="<%= typeof search === 'undefined' ? '' : search %>" placeholder="Search by title" aria-label="Search by title">
+      <button aria-label="Search"><i class="bi bi-search" aria-hidden="true"></i></button>
+    </form>
+
+    <nav class="site-nav" aria-label="Main">
+      <a href="/books" class="wide-only" <%- current('/books') %>>Books</a>
+      <a href="/mycart" <%- current('/mycart') %>>Cart
+        <% if (cartCount) { %><span class="cart-count"><%= cartCount %></span><% } %>
+      </a>
+      <% if (currentUser) { %>
+        <div class="dropdown">
+          <button class="account dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><span><%= currentUser.username %></span></button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="/myorders">My orders</a></li>
+            <% if (currentUser.isAdmin) { %>
+              <li><hr class="dropdown-divider"></li>
+              <li><h6 class="dropdown-header">Shop admin</h6></li>
+              <li><a class="dropdown-item" href="/theorders">All orders</a></li>
+              <li><a class="dropdown-item" href="/books/new">Add a book</a></li>
+            <% } %>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form action="/logout" method="POST">
+                <%- include('csrf') %>
+                <button class="dropdown-item">Log out</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      <% } else { %>
+        <a href="/login" <%- current('/login') %>>Log in</a>
+        <a href="/register" class="wide-only" <%- current('/register') %>>Register</a>
+      <% } %>
+    </nav>
+  </div>
+</header>

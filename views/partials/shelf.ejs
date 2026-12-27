@@ -1,0 +1,20 @@
+<ul class="shelf">
+  <% for (const book of books) { %>
+    <li class="book">
+      <a href="/books/<%= book._id %>" tabindex="-1" aria-hidden="true"><%- include('cover', { book }) %></a>
+      <h3 dir="auto"><a href="/books/<%= book._id %>"><%= book.name %></a></h3>
+      <div class="muted" dir="auto"><%= book.author %></div>
+      <div class="book-buy">
+        <span class="price"><%= formatPrice(book.price) %></span>
+        <% if (book.instock > 0) { %>
+          <form action="/mycart/items/<%= book._id %>" method="POST">
+            <%- include('csrf') %>
+            <button class="btn btn-quiet btn-sm" aria-label="Add <%= book.name %> to cart">Add to cart</button>
+          </form>
+        <% } else { %>
+          <span class="pill">Sold out</span>
+        <% } %>
+      </div>
+    </li>
+  <% } %>
+</ul>

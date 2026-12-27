@@ -1,0 +1,15 @@
+<ul class="lines lines-small">
+  <% for (const item of items) { %>
+    <li class="line">
+      <%- include('cover', { book: item }) %>
+      <div>
+        <h3 dir="auto"><%= item.name %></h3>
+        <div class="muted" dir="auto"><%= item.author %></div>
+      </div>
+      <div class="text-end">
+        <div class="price"><%= formatPrice(item.price) %></div>
+        <div class="muted">Qty <%= item.quantity %></div>
+      </div>
+    </li>
+  <% } %>
+</ul>

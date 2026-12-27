@@ -1,0 +1,46 @@
+<%- include('formError') %>
+<div class="book-form">
+  <form action="<%= action %>" method="POST" class="needs-validation" id="book-form" novalidate>
+    <%- include('csrf') %>
+    <div class="mb-3">
+      <label for="name" class="form-label">Title</label>
+      <input class="form-control" type="text" name="book[name]" id="name" value="<%= book.name %>" maxlength="200" dir="auto" required>
+      <div class="invalid-feedback">Enter the title.</div>
+    </div>
+    <div class="mb-3">
+      <label for="author" class="form-label">Author</label>
+      <input class="form-control" type="text" name="book[author]" id="author" value="<%= book.author %>" maxlength="200" dir="auto" required>
+      <div class="invalid-feedback">Enter the author.</div>
+    </div>
+    <div class="mb-3">
+      <label for="image" class="form-label">Cover image link</label>
+      <input class="form-control" type="url" name="book[image]" id="image" value="<%= book.image %>" placeholder="https://" required>
+      <div class="invalid-feedback">Enter a full link that starts with https://</div>
+    </div>
+    <div class="row">
+      <div class="col-sm-6 mb-3">
+        <label for="price" class="form-label">Price ($)</label>
+        <input class="form-control" type="number" name="book[price]" id="price" value="<%= book.price %>" min="0" max="100000" step="0.01" required>
+        <div class="invalid-feedback">Enter a price, such as 12.50.</div>
+      </div>
+      <div class="col-sm-6 mb-3">
+        <label for="instock" class="form-label">Copies in stock</label>
+        <input class="form-control" type="number" name="book[instock]" id="instock" value="<%= book.instock %>" min="0" max="1000000" step="1" required>
+        <div class="invalid-feedback">Enter a whole number, 0 or more.</div>
+      </div>
+    </div>
+    <div class="mb-4">
+      <label for="about" class="form-label">Description</label>
+      <textarea class="form-control" name="book[about]" id="about" rows="8" maxlength="10000" dir="auto" required><%= book.about %></textarea>
+      <div class="invalid-feedback">Describe the book.</div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary"><%= submitLabel %></button>
+      <a class="btn btn-quiet" href="<%= cancelHref %>">Cancel</a>
+    </div>
+  </form>
+  <aside id="cover-preview" aria-hidden="true">
+    <div class="form-label mb-2">Cover preview</div>
+    <%- include('cover', { book }) %>
+  </aside>
+</div>

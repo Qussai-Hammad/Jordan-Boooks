@@ -1,0 +1,35 @@
+<% layout('layouts/boilerplate') %>
+<h1 class="mb-4">Your cart</h1>
+<% if (!cart.items.length) { %>
+  <%- include('../partials/empty', { heading: 'Your cart is empty', text: 'Books you add will wait for you here.', href: '/books', action: 'Browse books' }) %>
+<% } else { %>
+  <div class="with-summary">
+    <ul class="lines">
+      <% for (const { book, quantity } of cart.items) { %>
+        <li class="line">
+          <a href="/books/<%= book._id %>" tabindex="-1" aria-hidden="true"><%- include('../partials/cover', { book }) %></a>
+          <div>
+            <h3 dir="auto"><a href="/books/<%= book._id %>"><%= book.name %></a></h3>
+            <div class="muted" dir="auto"><%= book.author %></div>
+            <% if (quantity > book.instock) { %>
+              <div class="mt-1"><span class="pill pill-warn"><%= book.instock ? `Only ${book.instock} left` : 'Sold out' %></span></div>
+            <% } %>
+            <form action="/mycart/items/<%= book._id %>?_method=DELETE" method="POST" class="mt-2">
+              <%- include('../partials/csrf') %>
+              <button class="btn-text" aria-label="Remove <%= book.name %>">Remove</button>
+            </form>
+          </div>
+          <div class="text-end">
+            <div class="price"><%= formatPrice(book.price) %></div>
+            <div class="muted">Qty <%= quantity %></div>
+          </div>
+        </li>
+      <% } %>
+    </ul>
+    <aside class="summary">
+      <h2 class="h3">Summary</h2>
+      <div class="summary-row summary-total"><span>Total</span><span class="price"><%= formatPrice(cart.total) %></span></div>
+      <a class="btn btn-primary w-100" href="/checkout">Go to checkout</a>
+    </aside>
+  </div>
+<% } %>

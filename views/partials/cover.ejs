@@ -1,0 +1,10 @@
+<%# Needs `book` with name, author and image. The text shows until the picture has loaded. %>
+<% const style = [...String(book.name ?? '')].reduce((sum, letter) => sum + letter.codePointAt(0), 0) % 4; %>
+<span class="cover cover-<%= style %>">
+  <span class="cover-text" aria-hidden="true">
+    <b dir="auto"><%= book.name %></b>
+    <i dir="auto"><%= book.author %></i>
+    <span class="stitches"></span>
+  </span>
+  <% if (book.image) { %><img src="<%= book.image %>" alt="" data-cover><% } %>
+</span>

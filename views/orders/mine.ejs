@@ -1,0 +1,18 @@
+<% layout('layouts/boilerplate') %>
+<div class="section-head">
+  <h1>My orders</h1>
+  <span class="muted">Delivered to <span dir="auto"><%= currentUser.location %></span></span>
+</div>
+<% if (!orders.length) { %>
+  <%- include('../partials/empty', { heading: 'You have no orders yet', text: 'When you buy a book, you can follow it here.', href: '/books', action: 'Browse books' }) %>
+<% } %>
+<% for (const order of orders) { %>
+  <section class="order">
+    <div class="order-head">
+      <h2><%= formatDate(order.createdAt) %></h2>
+      <%- include('../partials/orderState', { state: order.state }) %>
+      <span class="price"><%= formatPrice(order.total) %></span>
+    </div>
+    <div class="order-body"><%- include('../partials/orderLines', { items: order.items }) %></div>
+  </section>
+<% } %>

@@ -1,0 +1,32 @@
+<% layout('layouts/boilerplate') %>
+<h1 class="mb-4">Checkout</h1>
+<div class="with-summary">
+  <div>
+    <h2>Delivery</h2>
+    <dl class="facts mb-5">
+      <div><dt>Name</dt><dd><%= currentUser.username %></dd></div>
+      <div><dt>Address</dt><dd dir="auto"><%= currentUser.location %></dd></div>
+      <div><dt>Email</dt><dd><%= currentUser.email %></dd></div>
+    </dl>
+    <h2>Payment</h2>
+    <% if (paypalClientId) { %>
+      <div id="payment-error" class="alert alert-danger" role="alert" hidden></div>
+      <div id="paypal-buttons" data-csrf-token="<%= csrfToken() %>"></div>
+      <script src="https://www.paypal.com/sdk/js?client-id=<%= encodeURIComponent(paypalClientId) %>&currency=USD"></script>
+      <script src="/javascripts/checkout.js"></script>
+    <% } else if (testOrdersAllowed) { %>
+      <div class="alert alert-info">PayPal is not set up, so you can place a test order. No payment is taken.</div>
+      <form action="/checkout/test" method="POST">
+        <%- include('../partials/csrf') %>
+        <button class="btn btn-primary">Place test order</button>
+      </form>
+    <% } else { %>
+      <div class="alert alert-danger">Payments are not available right now. Please try again later.</div>
+    <% } %>
+  </div>
+  <aside class="summary">
+    <h2 class="h3">Your order</h2>
+    <%- include('../partials/orderLines', { items: cart.items.map(({ book, quantity }) => ({ name: book.name, author: book.author, image: book.image, price: book.price, quantity })) }) %>
+    <div class="summary-row summary-total mb-0"><span>Total</span><span class="price"><%= formatPrice(cart.total) %></span></div>
+  </aside>
+</div>

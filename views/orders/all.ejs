@@ -1,0 +1,35 @@
+<% layout('layouts/boilerplate') %>
+<% const waiting = orders.filter((order) => order.state === 'Accepted').length; %>
+<div class="section-head">
+  <h1>All orders</h1>
+  <span class="muted"><%= waiting %> waiting for delivery, <%= orders.length %> in total</span>
+</div>
+<% if (!orders.length) { %>
+  <%- include('../partials/empty', { heading: 'There are no orders yet', text: 'New orders will appear here.' }) %>
+<% } %>
+<% for (const order of orders) { %>
+  <section class="order">
+    <div class="order-head">
+      <h2><%= formatDate(order.createdAt) %></h2>
+      <%- include('../partials/orderState', { state: order.state }) %>
+      <span class="price"><%= formatPrice(order.total) %></span>
+    </div>
+    <div class="order-body"><%- include('../partials/orderLines', { items: order.items }) %></div>
+    <div class="order-foot">
+      <dl class="facts">
+        <div><dt>Customer</dt><dd><%= order.user?.username ?? 'Deleted user' %></dd></div>
+        <% if (order.user) { %>
+          <div><dt>Address</dt><dd dir="auto"><%= order.user.location %></dd></div>
+          <div><dt>Email</dt><dd><%= order.user.email %></dd></div>
+        <% } %>
+        <% if (order.paypalOrderId) { %><div><dt>PayPal order</dt><dd><%= order.paypalOrderId %></dd></div><% } %>
+      </dl>
+      <% if (order.state === 'Accepted') { %>
+        <form action="/theorders/<%= order._id %>" method="POST">
+          <%- include('../partials/csrf') %>
+          <button class="btn btn-primary">Mark as delivered</button>
+        </form>
+      <% } %>
+    </div>
+  </section>
+<% } %>

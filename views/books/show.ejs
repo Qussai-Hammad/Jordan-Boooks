@@ -1,97 +1,81 @@
-<% layout('layouts/boilerplate') %> 
-<link rel="stylesheet" href="/stylesheets/stars.css">
-
-<div class="card mb-3" style="max-width: 1000px;">
-    <div class="row g-0">
-      <div class="col-md-4">
-        <img src="<%= book.image %> " class="img-fluid rounded-start" alt="...">
-      </div>
-      <div class="col-md-8">
-        <div class="card-body">
-          <h5 class="card-title"><%= book.name %> </h5>
-          <p class="card-text"><%= book.about %> </p>
-          <ul class="list-group list-group-flush">
-            <li class="list-group-item "><b>Author: </b> <%= book.author%></li>
-            <li class="list-group-item"><b>Price</b> <%= book.price %>$ </li>
-            <li class="list-group-item "><b>Submitted By:</b> <%= book.admin.username%></li>
-               <li class="list-group-item"><%  if( book.instock >  0){ %>
-                  <button type="button" class="btn btn-success btn-sm">in stock</button>
-                 <% }else{%>
-                  <button type="button" class="btn btn-danger btn-sm">run out</button>
-                  <% }  %>  </li>
-          
-               
-        </ul>
-        
-        <% if( currentUser )  {%>
-          <div class="card-body">
-            <% if ( currentUser._id.equals( book.admin._id)) { %>
-              <a class="card-link btn btn-info" href="/books/<%=book._id%>/edit">Edit</a>
-              <form class="d-inline" action="/books/<%=book._id%>?_method=DELETE" method="POST">
-                <button class="btn btn-danger">Delete</button>
-              </form>
-            <% } %>
-
-         </div>
-        <%} %> 
-        </div>
-      </div>
-    </div>
-  </div>
-
-   <div class="col-6  ">
-    <form action="/books/<%=book._id%>/reviews" method="POST" class="mb-3 form" novalidate >
-    <% if (currentUser) { %>
-        <h2>Leave a Review</h2> 
-    <fieldset class="starability-basic">
-        <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked
-            aria-label="No rating." />
-        <input type="radio" id="first-rate1" name="review[rating]" value="1" />
-        <label for="first-rate1" title="Terrible">1 star</label>
-        <input type="radio" id="first-rate2" name="review[rating]" value="2" />
-        <label for="first-rate2" title="Not good">2 stars</label>
-        <input type="radio" id="first-rate3" name="review[rating]" value="3" />
-        <label for="first-rate3" title="Average">3 stars</label>
-        <input type="radio" id="first-rate4" name="review[rating]" value="4" />
-        <label for="first-rate4" title="Very good">4 stars</label>
-        <input type="radio" id="first-rate5" name="review[rating]" value="5" />
-        <label for="first-rate5" title="Amazing">5 stars</label>
-    </fieldset>
-    <div class="mb-3" >
-        <label class="form-label" for="body">Review Text</label>
-        <textarea class="form-control" name="review[body]" id="body" cols="30" rows="3" required></textarea>
-        <div class="valid-feedback">
-            Looks good!
-        </div>
-    </div>
-    <button class="btn btn-success">Submit</button>
+<% layout('layouts/boilerplate') %>
+<article class="product">
+  <%- include('../partials/cover', { book }) %>
+  <div>
+    <h1 class="mb-1" dir="auto"><%= book.name %></h1>
+    <p class="fs-5 muted" dir="auto"><%= book.author %></p>
+    <% if (averageRating) { %>
+      <p><%- include('../partials/stars', { rating: averageRating }) %> <a href="#reviews"><%= book.reviews.length %> <%= book.reviews.length === 1 ? 'review' : 'reviews' %></a></p>
     <% } %>
-</form>
-</form>
-<% for(let review of book.reviews) { %>
-<div class="card mb-3 ">
-<div class="card-body">
-   <b><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-fill" viewBox="0 0 16 16">
-    <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H3zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
-  </svg> <%= review.user.username %> </b>
- <div></div>
-   <p class="card-text"> <%= review.body %></p>
-   <p class="starability-result" data-rating="<%=review.rating%>">
-       Rated: <%= review.rating %> stars
-   </p>
-   <%  if(currentUser && review.user.equals(currentUser._id))  {%>
-   <form action="/books/<%= book._id%>/reviews/<%=review._id%>?_method=DELETE" method="POST"> 
-        <% if (currentUser) { %>
-            <button class="btn btn-sm btn-danger">Delete</button>
-            
+    <div class="about preserve-lines" dir="auto"><%= book.about %></div>
+    <div class="actions">
+      <span class="price me-2"><%= formatPrice(book.price) %></span>
+      <% if (book.instock > 0) { %>
+        <form action="/mycart/items/<%= book._id %>" method="POST">
+          <%- include('../partials/csrf') %>
+          <button class="btn btn-primary btn-lg">Add to cart</button>
         </form>
+        <span class="pill <%= book.instock <= 5 ? 'pill-warn' : 'pill-good' %>"><%= book.instock <= 5 ? `Only ${book.instock} left` : 'In stock' %></span>
+      <% } else { %>
+        <span class="pill">Sold out</span>
+      <% } %>
+    </div>
+    <% if (currentUser?.isAdmin) { %>
+      <div class="admin-tools actions">
+        <a class="btn btn-quiet" href="/books/<%= book._id %>/edit">Edit book</a>
+        <form action="/books/<%= book._id %>?_method=DELETE" method="POST" data-confirm="Delete this book and its reviews? This cannot be undone.">
+          <%- include('../partials/csrf') %>
+          <button class="btn-text">Delete book</button>
+        </form>
+        <span class="muted ms-auto"><%= book.instock %> in stock<%= book.admin ? `, added by ${book.admin.username}` : '' %></span>
+      </div>
+    <% } %>
+  </div>
+</article>
+
+<section class="reviews" id="reviews">
+  <div>
+    <h2>Reviews</h2>
+    <% if (!book.reviews.length) { %><p class="muted">No reviews yet. Be the first to share what you thought.</p><% } %>
+    <% for (const review of book.reviews.toReversed()) { %>
+      <div class="review">
+        <%- include('../partials/stars', { rating: review.rating }) %>
+        <b class="ms-2"><%= review.user?.username ?? 'Deleted user' %></b>
+        <p class="preserve-lines" dir="auto"><%= review.body %></p>
+        <% if (currentUser && review.user?._id.equals(currentUser._id)) { %>
+          <form action="/books/<%= book._id %>/reviews/<%= review._id %>?_method=DELETE" method="POST" data-confirm="Delete your review?">
+            <%- include('../partials/csrf') %>
+            <button class="btn-text">Delete my review</button>
+          </form>
         <% } %>
-    <% } %> 
-</div>
-
-</div> 
-<% } %></div>
-</div>
-<br> <br> <br> <br> <br> <br>
-
-
+      </div>
+    <% } %>
+  </div>
+  <div class="review-form">
+    <% if (currentUser) { %>
+      <h2 class="h3">Write a review</h2>
+      <form action="/books/<%= book._id %>/reviews" method="POST" class="needs-validation" novalidate>
+        <%- include('../partials/csrf') %>
+        <fieldset class="mb-3">
+          <legend class="form-label">Your rating</legend>
+          <div class="rating">
+            <% ['Terrible', 'Not good', 'Average', 'Very good', 'Amazing'].forEach((label, i) => { %>
+              <label title="<%= label %>"><input type="radio" name="review[rating]" value="<%= i + 1 %>" aria-label="<%= i + 1 %> out of 5: <%= label %>" required><span aria-hidden="true">★</span></label>
+            <% }) %>
+          </div>
+          <div class="invalid-feedback">Please choose a star rating.</div>
+        </fieldset>
+        <div class="mb-3">
+          <label class="form-label" for="body">Your review</label>
+          <textarea class="form-control" name="review[body]" id="body" rows="4" maxlength="5000" dir="auto" required></textarea>
+          <div class="invalid-feedback">Please write a few words.</div>
+        </div>
+        <button class="btn btn-primary">Post review</button>
+      </form>
+    <% } else { %>
+      <h2 class="h3">Read this book?</h2>
+      <p class="muted">Log in to share your review.</p>
+      <a class="btn btn-quiet" href="/login">Log in</a>
+    <% } %>
+  </div>
+</section>

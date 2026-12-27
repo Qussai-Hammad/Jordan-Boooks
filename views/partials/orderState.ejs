@@ -1,0 +1,5 @@
+<% const [style, label] = {
+  Accepted: ['pill-active', 'Accepted'],
+  Delivered: ['pill-good', 'Delivered'],
+}[state] ?? ['pill-warn', 'Checking payment']; %>
+<span class="pill <%= style %>"><%= label %></span>
